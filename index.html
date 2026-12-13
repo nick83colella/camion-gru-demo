@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlumaYa · demo de la app de camiones pluma</title>
+<meta name="description" content="Demo interactiva de PlumaYa, app para reservar camiones pluma en Chile: cliente y operador lado a lado, direcciones reales, precio por tarifa fija, pago simulado, seguimiento en el mapa y cierre del trabajo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16191d;--ink:#f3f4f6;--mut:#a3aab5;--y:#FFC20E;--a:#1F2328;--g:#15803D;--r:#B91C1C;--o:#C2410C;--b:#1D4ED8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:24px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800}
+h1 span{color:var(--y)}
+header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1.5px solid #4b5563;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.tabs{display:none;max-width:1240px;margin:8px auto 0;padding:0 16px;gap:8px}
+.tabs button{flex:1}
+.tabs button.on{background:var(--y);color:var(--a);border-color:var(--y)}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:390px 390px minmax(0,1fr);gap:24px;align-items:start}
+.col h2{margin:0 0 10px;font-size:15px;color:var(--mut);font-weight:600}
+.col h2 b{color:var(--ink)}
+.ph{width:100%;max-width:390px;height:780px;background:#f3f4f6;color:#1F2328;border-radius:36px;border:10px solid #000;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 1px #2d333b}
+.top{min-height:56px;padding:10px 16px;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.logo i{width:26px;height:26px;border-radius:6px;background:var(--y);display:inline-block}
+.small{font-size:12px;color:#d1d5db}
+.bd{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:13px;color:#4b5563}
+.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.row b{font-variant-numeric:tabular-nums}
+.tot{border-top:1px solid #e5e7eb;padding-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{min-height:44px;border-radius:10px;border:1.5px solid #9ca3af;background:#fff;color:#1F2328;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--a);color:#fff;border-color:var(--a)}
+.step{display:flex;align-items:center;justify-content:space-between}
+.step button{width:48px;height:48px;border-radius:10px;border:1.5px solid #9ca3af;background:#fff;font-size:24px;font-weight:700;cursor:pointer;color:#1F2328}
+.cta{min-height:56px;border-radius:12px;border:0;background:var(--y);color:var(--a);font:inherit;font-weight:800;font-size:16px;cursor:pointer;width:100%}
+.cta.big2{min-height:68px;font-size:20px}
+.cta:disabled{background:#e5e7eb;color:#6b7280;cursor:not-allowed}
+.ghost{min-height:52px;border-radius:12px;border:2px solid var(--a);background:#fff;color:var(--a);font:inherit;font-weight:800;font-size:16px;cursor:pointer;width:100%}
+.ok{background:var(--g);color:#fff}
+.warn{color:var(--o);font-weight:700}
+.alert{background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+.note{background:#fff7ed;border:1.5px solid var(--o);color:#7c2d12;border-radius:10px;padding:10px 12px;font-size:13px}
+.spacer{flex:1}
+.map{border-radius:12px;overflow:hidden;background:#e5e1d3;display:block;width:100%;height:auto}
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:11px;font-weight:600}
+.prog div{display:flex;flex-direction:column;gap:4px}
+.prog i{height:6px;border-radius:3px;background:#d1d5db}
+.prog .d i{background:var(--g)}
+.chk{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:8px 12px}
+.chk span{font-size:14px;font-weight:600}
+.yn{min-height:42px;border-radius:10px;border:2px solid #9ca3af;background:#fff;font:inherit;font-weight:800;cursor:pointer;color:#1F2328}
+.yn.si{background:var(--g);border-color:var(--g);color:#fff}
+.yn.no{background:var(--r);border-color:var(--r);color:#fff}
+.code{height:56px;border-radius:12px;border:2px solid #9ca3af;font:inherit;font-size:28px;font-weight:800;letter-spacing:10px;text-align:center;width:100%}
+.stars{display:flex;justify-content:center;gap:4px}
+.stars button{width:46px;height:46px;border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:#d1d5db;padding:0}
+.stars button.on{color:var(--y);text-shadow:0 0 1px #1F2328}
+.dark{background:var(--a);color:#fff}
+.dark .lbl{color:#d1d5db}
+.bar{height:8px;border-radius:4px;background:#374151;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--y)}
+.spin{width:56px;height:56px;border-radius:50%;border:6px solid #e5e7eb;border-top-color:var(--y);animation:sp 1s linear infinite;margin:24px auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.log{background:#1f2328;border-radius:16px;padding:16px;min-height:300px;max-height:780px;overflow:auto}
+.log ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.log li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;font-size:14px}
+.log time{color:var(--y);font-weight:700;font-variant-numeric:tabular-nums}
+.log em{font-style:normal;font-weight:700}
+.log .s{color:var(--mut)}
+.clock{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.foot{max-width:1240px;margin:0 auto;padding:0 16px 32px;color:var(--mut);font-size:13px}
+@media (max-width:1240px){main{grid-template-columns:repeat(2,minmax(0,390px));justify-content:center}.logc{grid-column:1/-1}}
+@media (max-width:840px){.tabs{display:flex}main{grid-template-columns:minmax(0,390px)}.col.hide{display:none}.logc{grid-column:auto}}
+button,label,input{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.12)}
+button:active:not(:disabled){transform:scale(.97)}
+@media (max-width:840px){main{padding:8px 10px}.ph{height:auto;min-height:0;max-width:none;border-width:0;border-radius:18px;overflow:visible}.ph .bd{overflow:visible}.col h2{margin:4px 2px 8px}}
+.dt{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;margin-top:10px}
+.dt button{height:48px;border-radius:10px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:22px;font-weight:700;cursor:pointer}
+.dt input{width:100%;height:48px;border-radius:10px;border:1.5px solid currentColor;background:#fff;color:#1E1C19;font:inherit;font-size:16px;font-weight:700;padding:0 10px;text-align:center}
+.ph3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.th{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#ccc}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.lblbtn{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 8px}
+.vh-in{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.chip small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.unk{width:100%;margin-top:8px}
+.tin{height:48px;border-radius:10px;border:1.5px solid #A89C88;padding:0 10px;font:inherit;font-size:16px;width:100%;background:#fff;color:#1E1C19}
+.wxbad{border:2px solid #C62828!important}
+.step.sm button{width:44px;height:44px;font-size:22px}
+.kgin{width:3.6em;font:inherit;text-align:right;border:0;border-bottom:2px solid currentColor;background:transparent;color:inherit;padding:0}
+#pick svg{display:block;width:100%;height:auto}
+.mapw{position:relative}.attr{position:absolute;right:6px;bottom:4px;font-size:10px;background:rgba(255,255,255,.8);padding:0 4px;border-radius:4px;color:#333}
+#sugbox{grid-template-columns:1fr}.chip.sug{text-align:left;padding:8px 10px;font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Demo de la app <span>PlumaYa</span></h1>
+    <p>Prueba los dos lados: a la izquierda un cliente reserva un camión pluma con una dirección real de Chile, a la derecha el operador acepta y hace el trabajo. El registro explica qué pasa por detrás. Datos y precios de ejemplo, sin pagos reales.</p>
+  </div>
+  <div class="hb"><button class="btn" data-a="reset">Empezar de nuevo</button></div>
+</header>
+<div class="tabs"><button class="btn on" data-a="tab" data-v="cli">Cliente</button><button class="btn" data-a="tab" data-v="op">Operador</button></div>
+<main>
+  <section class="col" id="colc"><h2><b>Cliente</b> · <span id="cname">Constructora Andes SpA</span></h2><div class="ph" id="cli"></div></section>
+  <section class="col hide-op" id="colo"><h2><b>Operador</b> · Juan Pérez, Transportes Soto SpA</h2><div class="ph" id="op"></div></section>
+  <section class="col logc"><h2><b>Qué pasa por detrás</b> · hora simulada</h2><div class="log"><div class="clock" id="clock">07:30</div><p class="s" style="margin:2px 0 14px;font-size:13px"><span id="lday">Martes 15 de diciembre</span> · el tiempo corre más rápido en el viaje y el trabajo</p><ol id="log"></ol></div></section>
+</main>
+<p class="foot">Demo con datos inventados: tarifa fija por categoría de grúa, mínimo 4 horas, traslado sobre 15 km a $1.500 por km (distancia real por calle), IVA 19%, comisión 13% sobre el neto + IVA (el IVA del cliente llega completo al operador), rigger opcional $40.000 + IVA, clima de ejemplo. Cliente empresa (factura) o persona (boleta), pago con tarjeta o a 30 días, cancelación gratis hasta 24 h antes, espera a cargo del cliente. Mapa y direcciones © colaboradores de OpenStreetMap. No hay pagos reales.</p>
+<script>
+{
+const CODE = '4817';
+let ROUTE = [];
+const ITEMS = ['Estabilizadores extendidos','Suelo firme / placas de apoyo','Distancia segura a líneas eléctricas','Área acordonada (y señalero si hay rigger)','Eslingas y ganchos revisados','Viento bajo 50 km/h'];
+const base = () => ({cli:'form',op:'idle',kg:1200,load:0,unk:false,photos:[],ovr:0,prop:0,when:'prog',date:D0(),time:'08:00',acc:'Calle ancha',cables:true,avail:true,t:0,work:0,photo:false,sign:false,signReq:false,rate:0,cd:30,checks:{},code:'',codeErr:false,clock:450,week:[136155,214020],log:[],tab:'cli',ct:'emp',pay:'card',rig:false,waiting:false,cx:false,cfee:0,cmsg:'',oc:'',obra:'',addr:'Av. Matta 1234, Santiago',ll:[-33.4588,-70.6466],geo:'',route:null,rkm:0,alt:12,alc:8,cn2:'Pedro Rojas',cph:'+56 9 5555 0142',card:'Visa •••• 4821',inc:false,edit:false,note:''});
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+function D0() { const t = new Date(); t.setDate(t.getDate() + 2); return ymd(t); }
+function pd(v) { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); }
+const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], DIASL = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const GIT = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], MIT = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function fecha(long) { const d = pd(S.date); return (long ? DIASL : DIAS)[d.getDay()] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + ' · ' + S.time; }
+function giorno() { const d = S.when === 'now' ? new Date() : pd(S.date); return GIT[d.getDay()] + ' ' + d.getDate() + ' de ' + MIT[d.getMonth()]; }
+function dtHTML() {
+  return '<div class="dt"><button data-a="day" data-v="-1" aria-label="Día anterior">‹</button><input type="date" id="fdate" min="' + today() + '" value="' + S.date + '" aria-label="Fecha"><button data-a="day" data-v="1" aria-label="Día siguiente">›</button></div>' +
+    '<div class="dt"><button data-a="hr" data-v="-30" aria-label="30 minutos antes">‹</button><input type="time" id="ftime" step="1800" value="' + S.time + '" aria-label="Hora"><button data-a="hr" data-v="30" aria-label="30 minutos después">›</button></div>';
+}
+let S = base();
+let timer = null;
+const $ = (id) => document.getElementById(id);
+const money = (n) => '$' + Math.round(n).toLocaleString('es-CL');
+const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+const dur = (m) => Math.floor(m / 60) + ' h ' + String(Math.floor(m % 60)).padStart(2, '0') + ' min';
+const CL = [{n:'Pluma 15-20 t·m', r:38000}, {n:'Pluma 25-35 t·m', r:52000}, {n:'Pluma 40+ t·m', r:75000}];
+const ci = (kg) => { const m = kg * S.alc / 8; return m <= 1500 ? 0 : m <= 3000 ? 1 : 2; };
+function cls(kg) { return CL[S.ovr ? S.ovr - 1 : ci(kg)]; }
+function priceWith(i) { const o = S.ovr; S.ovr = i; const p = price(); S.ovr = o; return p; }
+const LOADS = [['Contenedor 20\' vacío', 2300], ['Contenedor 40\' vacío', 3800], ['Generador 100 kVA', 1800], ['Caseta o módulo prefabricado', 3000], ['Máquina o equipo industrial', 2500], ['Pallet de materiales', 1000], ['Viga o estructura metálica', 1500], ['Otra carga: que estime el operador', 0]];
+const DEMO = ['#C9A227', '#2C6B63', '#A8481F'].map((c, i) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#BFD7E6"/><rect y="78" width="120" height="42" fill="#B9A98C"/>' +
+  [ '<rect x="18" y="52" width="84" height="36" fill="' + c + '" stroke="#333"/><path d="M30 52v36M42 52v36M54 52v36M66 52v36M78 52v36M90 52v36" stroke="#333" stroke-width="1"/>',
+    '<rect x="34" y="50" width="52" height="34" rx="3" fill="' + c + '" stroke="#333"/><rect x="40" y="58" width="16" height="10" fill="#ddd"/><rect x="62" y="58" width="16" height="10" fill="#ddd"/>',
+    '<rect x="30" y="66" width="60" height="8" fill="#8B6B3E"/><rect x="34" y="44" width="52" height="22" fill="' + c + '" stroke="#333"/><path d="M60 10v34" stroke="#333" stroke-width="2"/>' ][i] +
+  '<text x="6" y="14" font-size="10" font-family="sans-serif" fill="#333">Foto de ejemplo</text></svg>'));
+function photosCard() {
+  return '<div class="card"><span class="lbl">Fotos de la carga y del lugar (hasta 3). El operador las ve antes de aceptar.</span>' +
+    (S.photos.length ? '<div class="ph3">' + S.photos.map((u, i) => '<div class="th"><img src="' + u + '" alt="Foto ' + (i + 1) + '"><button data-a="delph" data-v="' + i + '" aria-label="Quitar foto">×</button></div>').join('') + '</div>' : '') +
+    (S.photos.length < 3 ? '<div class="grid2"><label class="chip lblbtn" for="fph">Tomar o subir foto</label><button class="chip" data-a="demoph">Usar foto de ejemplo</button></div><input type="file" id="fph" class="vh-in" accept="image/*" multiple>' : '') + '</div>';
+}
+function loadsHTML() {
+  return '<button class="chip unk" data-a="unk">' + (S.unk ? 'Cerrar la lista' : '¿No sabes el peso? Elige qué hay que levantar') + '</button>' +
+    (S.unk ? '<div class="grid2" style="margin-top:8px">' + LOADS.map(([n, k], i) => '<button class="chip ' + (S.load === i + 1 ? 'on' : '') + '" data-a="load" data-v="' + (i + 1) + '">' + n + (k ? '<small>≈ ' + k.toLocaleString('es-CL') + ' kg</small>' : '<small>con las fotos</small>') + '</button>').join('') + '</div>' : '') +
+    (S.load ? '<span class="lbl" style="margin-top:6px">Peso estimado para <b>' + LOADS[S.load - 1][0] + '</b>. Es indicativo: el operador lo confirma con las fotos y puede proponer otra grúa.</span>' : '');
+}
+function opPhotos() {
+  return '<div class="card"><span class="lbl">' + (S.load ? 'Carga: <b>' + LOADS[S.load - 1][0] + '</b> · peso estimado' : 'Peso indicado por el cliente') + '. Revisa las fotos: si la grúa no es la adecuada, propón otra.</span>' +
+    (S.photos.length ? '<div class="ph3">' + S.photos.map((u) => '<div class="th"><img src="' + u + '" alt="Foto del cliente"></div>').join('') + '</div>' : '<span class="lbl"><b>El cliente no subió fotos.</b></span>') + '</div>';
+}
+function propCard() {
+  if (!S.prop) return '';
+  const q = priceWith(S.prop);
+  return '<div class="card" style="border:2px solid currentColor"><b>El operador revisó tus fotos y propone otra grúa</b><span>' + CL[S.prop - 1].n + ' en lugar de ' + CL[ci(S.kg)].n + '</span>' +
+    '<div class="row"><span>Nuevo total con IVA</span><b>' + money(q.tot) + '</b></div><span class="lbl">Si aceptas, la retención en Mercado Pago se ajusta. Si no, buscamos otro operador.</span>' +
+    '<button class="cta" data-a="propok"><span>ACEPTAR PROPUESTA</span></button><button class="ghost" data-a="propno">No, buscar otro operador</button></div>';
+}
+const RIG = 40000;
+const CLI = {emp:'Constructora Andes SpA', per:'María González'};
+const POL = 'gratis hasta 24 h antes · entre 24 h y 2 h, solo el traslado · menos de 2 h, camión en camino o causa del cliente: traslado + 2 h · por clima reprogramas gratis o pagas solo el traslado. La espera en obra la paga el cliente a la tarifa por hora (tolerancia 10 min).';
+const r0 = Math.round;
+const escH = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const per = () => S.ct === 'per';
+const cname = () => CLI[S.ct];
+const gx = (x) => per() ? x * 1.19 : x;
+function wxFor(v) { const d = pd(v), n = d.getDate() * 5 + d.getMonth(), w = 8 + (n * 11) % 40; return {w, bad: w >= 40}; }
+function wxCard(btn) {
+  const f = wxFor(S.when === 'now' ? today() : S.date);
+  return '<div class="card' + (f.bad ? ' wxbad' : '') + '"><span class="lbl">Pronóstico para el día del trabajo (dato de ejemplo)</span><b>' + (f.bad ? '⚠ Viento fuerte: ' : 'Viento ') + f.w + ' km/h' + (f.bad ? '' : ' · apto para izar') + '</b>' +
+    (f.bad ? '<span class="lbl">Con este viento probablemente no se pueda izar: te sugerimos otro día. Si el clima impide el trabajo, reprogramas gratis o pagas solo el traslado.</span>' + (btn && S.when === 'prog' ? '<button class="chip" data-a="day" data-v="1">Probar el día siguiente</button>' : '') : '') + '</div>';
+}
+function ctCard() {
+  return '<div class="card"><span class="lbl">¿Quién contrata? (se elige al registrarse)</span><div class="grid2">' + [['emp','Empresa'],['per','Persona']].map(([v,l]) => '<button class="chip ' + (S.ct === v ? 'on' : '') + '" data-a="ct" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
+    (per() ? '<span class="lbl">Precio final con IVA incluido y boleta del operador. Pago con tarjeta.</span>' : '<span class="lbl">Precios netos + IVA y factura del operador a tu empresa.</span><input id="obra" class="tin" placeholder="Nombre de la obra (opcional)" value="' + escH(S.obra) + '" aria-label="Nombre de la obra">') + '</div>';
+}
+function rigCard() {
+  return '<div class="card"><span class="lbl">Rigger / señalero. No tienes que poner personal: el operador indica si trabaja solo.</span><div class="grid2"><button class="chip ' + (S.rig ? '' : 'on') + '" data-a="rig" data-v="0">Sin rigger</button><button class="chip ' + (S.rig ? 'on' : '') + '" data-a="rig" data-v="1">Agregar rigger<small>+ ' + money(gx(RIG)) + (per() ? ' IVA incl.' : ' + IVA') + ' · precio fijo de ejemplo</small></button></div></div>';
+}
+function valeRows(p) {
+  return '<div class="row"><span>' + p.c.n + '<br><span class="lbl">' + money(gx(p.c.r)) + '/h × 4 h mínimo</span></span><b>' + money(gx(p.basep)) + '</b></div>' +
+    '<div class="row"><span>Traslado ' + km() + ' km<br><span class="lbl">15 km incluidos</span></span><b>' + money(gx(p.travel)) + '</b></div>' +
+    (p.rig ? '<div class="row"><span>Rigger del operador<br><span class="lbl">precio fijo</span></span><b>' + money(gx(p.rig)) + '</b></div>' : '') +
+    (per() ? '' : '<div class="row tot"><span>Neto</span><b>' + money(p.net) + '</b></div><div class="row"><span>IVA 19%</span><b>' + money(p.iva) + '</b></div>');
+}
+function docTxt() { return per() ? 'Boleta electrónica del operador a tu nombre.' : 'Factura electrónica del operador a ' + CLI.emp + (S.obra ? ' · ' + escH(S.obra) : '') + '.'; }
+function payCard(p) {
+  return '<div class="card"><span class="lbl">¿Cómo pagas?</span>' + (per() ? '' : '<div class="grid2"><button class="chip ' + (S.pay === 'card' ? 'on' : '') + '" data-a="pay2" data-v="card">Tarjeta<small>Mercado Pago</small></button><button class="chip ' + (S.pay === 'fact' ? 'on' : '') + '" data-a="pay2" data-v="fact">Factura a 30 días<small>sin tarjeta</small></button></div>') +
+    (S.pay === 'card' ? '<div class="grid2">' + ['Visa •••• 4821', 'Master •••• 7730'].map((c) => '<button class="chip ' + (S.card === c ? 'on' : '') + '" data-a="card" data-v="' + c + '">' + c + '<small>Mercado Pago</small></button>').join('') + '</div><span class="lbl">Retenemos ' + money(p.hold) + ' (4 h + 2 h de margen) y al cerrar cobramos solo lo real.</span>' : '<span class="lbl">Sin tarjeta: al cerrar, el operador te emite la factura y la pagas a 30 días.</span>') + '</div>';
+}
+function payLine(p) { return '<div class="card"><div class="row"><span>' + (S.pay === 'card' ? 'Monto retenido' : 'Pago') + '</span><b>' + (S.pay === 'card' ? money(p.hold) : 'Factura a 30 días') + '</b></div></div>'; }
+function cancelFee() {
+  const p = price();
+  if (S.cli === 'search') return [0, 'Aún no hay operador asignado: sin costo.'];
+  if (S.op === 'enroute' || S.op === 'arrived') return [p.travel + p.c.r * 2, 'El camión ya está en camino: traslado + 2 h.'];
+  const h = S.when === 'now' ? 0 : (pd(S.date).getTime() + Number(S.time.slice(0, 2)) * 3600000 + Number(S.time.slice(3)) * 60000 - Date.now()) / 3600000;
+  if (h >= 24) return [0, 'Faltan más de 24 h: sin costo.'];
+  if (h >= 2) return [p.travel, 'Faltan menos de 24 h: solo el traslado.'];
+  return [p.travel + p.c.r * 2, 'Faltan menos de 2 h: traslado + 2 h.'];
+}
+function cancelPanel() {
+  if (!S.cx) return '';
+  const [f, m] = cancelFee();
+  return '<div class="card" style="border:2px solid currentColor"><b>¿Cancelar la reserva?</b><span class="lbl">Regla: ' + POL + '</span><span>' + m + '</span><div class="row"><span>Cargo</span><b>' + (f ? money(f * 1.19) + ' IVA incl.' : 'Sin costo') + '</b></div><button class="cta" data-a="cancelOk"><span>CONFIRMAR CANCELACIÓN</span></button><button class="ghost" data-a="cancelNo">Volver</button></div>';
+}
+function waitBlock() { return S.waiting ? '<div class="note"><b>Espera en curso: <span id="waitO">' + hm(S.work) + '</span></b> · la paga el cliente a ' + money(price().c.r) + '/h + IVA. Se avisó al contacto en obra.</div>' : '<button class="ghost" data-a="waitStart">EL CLIENTE NO ESTÁ LISTO · INICIAR ESPERA</button>'; }
+function waitNote() { return S.op === 'arrived' && S.waiting ? '<div class="note"><b>El operador llegó y está esperando: <span id="waitC">' + hm(S.work) + '</span></b>. La espera se cobra a ' + money(gx(price().c.r)) + (per() ? '/h IVA incluido' : '/h + IVA') + '.</div>' : ''; }
+function payTxt(p) { return S.pay === 'card' ? 'Mercado Pago te deposita ' + money(p.payout) + ': tu parte del neto más el IVA que declaras al SII. Comisión PlumaYa: ' + money(p.fee) + ' + IVA.' : 'El cliente te paga ' + money(p.totF) + ' a 30 días contra tu factura. PlumaYa te factura la comisión (' + money(p.fee) + ' + IVA) a fin de mes.'; }
+function docRem(p) { return per() ? 'Recuerda emitir la boleta electrónica a ' + CLI.per + ' por ' + money(p.totF) + ' IVA incluido desde el SII.' : 'Recuerda emitir la factura electrónica a Constructora Andes SpA (RUT 76.543.210-K) por ' + money(p.netF) + ' + IVA desde el SII' + '.'; }
+function endCancel(f, m) { S.cfee = f; S.cmsg = m; S.cx = false; S.cli = 'cancelled'; S.op = 'idle'; draw(); }
+const addrH = () => escH(S.addr.trim() || 'Dirección sin indicar');
+const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const baseLL = () => BASES.reduce((m, b) => hav(b[1], S.ll) < hav(m[1], S.ll) ? b : m)[1];
+const baseName = () => BASES.reduce((m, b) => hav(b[1], S.ll) < hav(m[1], S.ll) ? b : m)[0];
+const km = () => S.rkm || Math.max(2, Math.round(hav(baseLL(), S.ll) * 1.3));
+function setRoute() { const pts = S.route || [baseLL(), S.ll]; fitView([baseLL(), S.ll].concat(S.route || [])); ROUTE = pts.map((p) => ll2xy(p[0], p[1])); }
+let rtTimer = null;
+function askRoute() {
+  S.route = null; S.rkm = 0; clearTimeout(rtTimer);
+  const a = baseLL(), b = S.ll.slice();
+  rtTimer = setTimeout(() => {
+    fetch('https://router.project-osrm.org/route/v1/driving/' + a[1] + ',' + a[0] + ';' + b[1] + ',' + b[0] + '?overview=simplified&geometries=geojson')
+      .then((r) => r.json()).then((j) => {
+        if (!j.routes || !j.routes[0] || S.ll[0] !== b[0] || S.ll[1] !== b[1]) return;
+        S.route = j.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
+        S.rkm = Math.max(1, Math.round(j.routes[0].distance / 1000));
+        if (S.cli === 'form' || S.cli === 'price') draw();
+      }).catch(() => {});
+  }, 300);
+}
+function placeCard() {
+  return '<div class="card"><span class="lbl">¿Dónde es la faena?</span><input id="addr" class="tin" value="' + escH(S.addr) + '" placeholder="Calle, número y comuna" aria-label="Dirección de la faena" autocomplete="off"><div id="sugbox" class="grid2">' + sugHTML() + '</div><div id="geomsg">' + geoMsg() + '</div>' + '<button class="chip" style="width:100%" data-a="gps">📍 Usar mi ubicación actual</button>' +
+    '<span class="lbl">Toca el mapa para ajustar dónde se pondrá el camión. Traslado por calle desde la base del operador (' + baseName() + '): <b>' + km() + ' km</b> (15 km incluidos).</span><div id="pick" style="cursor:crosshair">' + map('truckP') + '</div></div>' +
+    '<div class="card"><span class="lbl">Contacto en obra: recibe el camión y el código de llegada</span><div class="grid2"><input id="cn2" class="tin" value="' + escH(S.cn2) + '" placeholder="Nombre" aria-label="Nombre del contacto en obra"><input id="cph" class="tin" inputmode="tel" value="' + escH(S.cph) + '" placeholder="Teléfono" aria-label="Teléfono del contacto en obra"></div></div>';
+}
+function sizeCard() {
+  const st = (k, lbl, v) => '<div class="card"><span class="lbl">' + lbl + '</span><div class="step sm"><button data-a="' + k + '" data-v="-1" aria-label="Menos">−</button><b>' + v + ' m</b><button data-a="' + k + '" data-v="1" aria-label="Más">+</button></div></div>';
+  return '<div class="grid2">' + st('alt', 'Altura de la carga', S.alt) + st('alc', 'Alcance desde el camión', S.alc) + '</div>';
+}
+function incBlock() { return S.inc ? '<div class="alert">¿Hay heridos? Llama al 131 (SAMU), 132 (Bomberos) o 133 (Carabineros). Dirección: ' + addrH() + '. Incidente registrado con hora y GPS: el cobro queda en pausa y PlumaYa fue avisado.</div>' : ''; }
+function msgBlock() { return S.note ? '<div class="note">' + S.note + '</div>' : ''; }
+function price() {
+  const c = cls(S.kg), hrs = Math.max(4, Math.ceil(Math.max(0, S.work - 10) / 30) / 2), basep = c.r * 4, extra = c.r * (hrs - 4), travel = Math.max(0, km() - 15) * 1500, rig = S.rig ? RIG : 0;
+  const net = basep + travel + rig, netF = net + extra, iv = (x) => r0(x * 0.19);
+  const fee = r0(netF * 0.13), feeI = iv(fee), totF = netF + iv(netF);
+  return {c, hrs, basep, extra, travel, rig, net, iva: iv(net), tot: net + iv(net), netF, ivaF: iv(netF), totF, hold: r0((net + c.r * 2) * 1.19), earn: net - r0(net * 0.13), earnF: netF - fee, fee, feeI, payout: totF - fee - feeI};
+}
+function log(who, txt) { S.log.unshift({t: hm(S.clock), who, txt}); drawLog(); }
+function drawLog() {
+  const ld = $('lday'); if (ld) ld.textContent = giorno();
+  $('clock').textContent = hm(S.clock);
+  $('log').innerHTML = S.log.map((l) => '<li><time>' + l.t + '</time><span><em>' + l.who + ':</em> ' + l.txt + '</span></li>').join('') || '<li><time>—</time><span class="s">Empieza en el teléfono del cliente: escribe la dirección, elige la carga y toca "Ver precio".</span></li>';
+}
+function pos(t) {
+  const seg = []; let L = 0;
+  for (let i = 1; i < ROUTE.length; i++) { const a = ROUTE[i - 1], b = ROUTE[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d) { seg.push([a, b, d]); L += d; } }
+  let x = t * L;
+  for (const [a, b, d] of seg) { if (x <= d) return [a[0] + (b[0] - a[0]) * x / d, a[1] + (b[1] - a[1]) * x / d]; x -= d; }
+  return ROUTE[ROUTE.length - 1];
+}
+const BASES = [['Quilicura', [-33.36, -70.73]], ['Viña del Mar', [-33.03, -71.55]], ['Rancagua', [-34.17, -70.74]], ['Concepción', [-36.8, -73.05]], ['La Serena', [-29.92, -71.25]], ['Antofagasta', [-23.62, -70.39]], ['Calama', [-22.46, -68.93]], ['Temuco', [-38.73, -72.6]], ['Puerto Montt', [-41.47, -72.94]], ['Iquique', [-20.24, -70.14]], ['Copiapó', [-27.37, -70.33]], ['Talca', [-35.43, -71.66]], ['Punta Arenas', [-53.16, -70.91]]];
+const nrm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const TILE = 256, MW = 320, MH = 250;
+let V = {z: 12, cx: 0, cy: 0};
+const wx = (lo, z) => (lo + 180) / 360 * TILE * 2 ** z;
+const wy = (la, z) => { const s = Math.sin(la * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * TILE * 2 ** z; };
+const lo4 = (x, z) => x / (TILE * 2 ** z) * 360 - 180;
+const la4 = (y, z) => { const n = Math.PI - 2 * Math.PI * y / (TILE * 2 ** z); return 180 / Math.PI * Math.atan(Math.sinh(n)); };
+function fitView(pts) {
+  const la = pts.map((p) => p[0]), lo = pts.map((p) => p[1]);
+  const n = Math.max(...la), s = Math.min(...la), e = Math.max(...lo), w = Math.min(...lo);
+  let z = 17;
+  while (z > 4 && (wx(e, z) - wx(w, z) > MW - 60 || wy(s, z) - wy(n, z) > MH - 70)) z--;
+  V = {z, cx: (wx(e, z) + wx(w, z)) / 2, cy: (wy(s, z) + wy(n, z)) / 2 - 10};
+}
+const ll2xy = (la, lo) => [Math.round(wx(lo, V.z) - V.cx + MW / 2), Math.round(wy(la, V.z) - V.cy + MH / 2)];
+const xy2ll = (x, y) => [la4(y - MH / 2 + V.cy, V.z), lo4(x - MW / 2 + V.cx, V.z)];
+let GEO = [], gTimer = null, gSeq = 0;
+const isCL = (f) => (f.properties.countrycode || '').toUpperCase() === 'CL';
+function gLabel(p) {
+  const st = p.street ? p.street + (p.housenumber ? ' ' + p.housenumber : '') : '';
+  const first = p.name && p.name !== p.street ? (st ? p.name + ', ' + st : p.name) : st || p.name || '';
+  const place = p.district && p.city && p.district !== p.city ? p.district + ', ' + p.city : p.city || p.district || p.county || p.state || '';
+  return [first, place].filter(Boolean).join(', ');
+}
+function gPlace(p) { return p.city || p.district || p.county || p.state || 'Chile'; }
+function searchAddr(q) {
+  clearTimeout(gTimer);
+  const seq = ++gSeq;
+  if (q.trim().length < 4) { GEO = []; paintSug(); return; }
+  gTimer = setTimeout(() => {
+    const c = S.ll;
+    fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=8&lat=' + c[0] + '&lon=' + c[1] + '&bbox=-76,-56,-66.3,-17.4')
+      .then((r) => r.json()).then((j) => {
+        if (seq !== gSeq) return;
+        GEO = (j.features || []).filter(isCL).slice(0, 5).map((f) => ({ll: [f.geometry.coordinates[1], f.geometry.coordinates[0]], label: gLabel(f.properties), place: gPlace(f.properties)}));
+        S.geo = GEO.length ? '' : 'no'; paintSug();
+      }).catch(() => { if (seq === gSeq) { GEO = []; S.geo = 'off'; paintSug(); } });
+  }, 450);
+}
+function paintSug() { const sb = $('sugbox'); if (sb) sb.innerHTML = sugHTML(); const gm = $('geomsg'); if (gm) gm.innerHTML = geoMsg(); }
+function reverseAddr() {
+  const c = S.ll.slice();
+  fetch('https://photon.komoot.io/reverse?lat=' + c[0] + '&lon=' + c[1] + '&limit=1')
+    .then((r) => r.json()).then((j) => {
+      const f = (j.features || [])[0];
+      if (!f || S.ll[0] !== c[0] || S.ll[1] !== c[1] || S.cli !== 'form') return;
+      S.addr = gLabel(f.properties); S.geo = 'hand:' + gPlace(f.properties); draw();
+    }).catch(() => {});
+}
+function setPoint(ll, how) { S.ll = ll; S.geo = how; GEO = []; askRoute(); }
+function geoMsg() {
+  if (S.geo.startsWith('hand')) return '<span class="lbl"><b>✓ Punto puesto en el mapa' + (S.geo.length > 5 ? ' (' + escH(S.geo.slice(5)) + ')' : '') + '.</b> Revisa que la dirección escrita sea correcta.</span>';
+  if (S.geo === 'gps') return '<span class="lbl"><b>✓ Ubicación del teléfono.</b> Ajusta el punto tocando el mapa si hace falta.</span>';
+  if (S.geo === 'gpsno') return '<span class="alert">No pudimos leer la ubicación del teléfono. Escribe la dirección o toca el mapa.</span>';
+  if (S.geo === 'no') return '<span class="alert">No encontramos esa dirección en Chile. Prueba con calle, número y comuna (ej.: Los Militares 5620, Las Condes) o toca el mapa donde va el camión.</span>';
+  if (S.geo === 'off') return '<span class="alert">Sin conexión con el buscador de direcciones. Toca el mapa donde va el camión.</span>';
+  if (S.geo.startsWith('ok:')) return '<span class="lbl"><b>✓ Ubicado en ' + escH(S.geo.slice(3)) + '.</b> Ajusta el punto exacto tocando el mapa.</span>';
+  return '<span class="lbl">Escribe la dirección y elige una de las sugerencias.</span>';
+}
+function sugHTML() {
+  return GEO.map((g, i) => '<button class="chip sug" data-a="sug" data-v="' + i + '">' + escH(g.label) + '</button>').join('');
+}
+function map(id) {
+  const [x, y] = pos(S.t), pts = ROUTE.map((p) => p.join(',')).join(' '), b = ll2xy(...baseLL()), pin = ll2xy(...S.ll), n = 2 ** V.z;
+  let tiles = '';
+  const x0 = Math.floor((V.cx - MW / 2) / TILE), x1 = Math.floor((V.cx + MW / 2) / TILE), y0 = Math.floor((V.cy - MH / 2) / TILE), y1 = Math.floor((V.cy + MH / 2) / TILE);
+  for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) {
+    if (ty < 0 || ty >= n) continue;
+    tiles += '<image href="https://tile.openstreetmap.org/' + V.z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png" x="' + Math.round(tx * TILE - V.cx + MW / 2) + '" y="' + Math.round(ty * TILE - V.cy + MH / 2) + '" width="256" height="256"/>';
+  }
+  return '<div class="mapw"><svg class="map" viewBox="0 0 320 250" role="img" aria-label="Mapa con la base del operador y la obra">' +
+    '<rect width="320" height="250" fill="#e5e1d3"/>' + tiles +
+    '<g transform="translate(' + b[0] + ' ' + b[1] + ')"><rect x="-7" y="-7" width="14" height="14" fill="#1F2328" stroke="#fff" stroke-width="2"/><text x="10" y="-8" font-size="10" font-weight="700" fill="#1F2328" stroke="#fff" stroke-width="3" paint-order="stroke">Base operador</text></g>' +
+    '<polyline points="' + pts + '" fill="none" stroke="#1D4ED8" stroke-width="4" stroke-linejoin="round" stroke-dasharray="' + (S.route ? '0' : '6 5') + '"/>' +
+    '<g transform="translate(' + pin[0] + ' ' + pin[1] + ')"><path d="M0 0 C-10 -12 -10 -26 0 -26 C10 -26 10 -12 0 0z" fill="#FFC20E" stroke="#1F2328" stroke-width="1.5"/><circle cy="-17" r="3.5" fill="#fff"/></g>' +
+    '<g id="' + id + '" transform="translate(' + x + ' ' + y + ')"><circle r="11" fill="#1D4ED8" stroke="#fff" stroke-width="3"/><rect x="-6" y="-4" width="12" height="7" rx="1" fill="#fff"/></g></svg>' +
+    '<span class="attr">© OpenStreetMap</span></div>';
+}
+function progress(n) {
+  const L = ['Aceptado', 'En camino', 'En obra', 'Terminado'];
+  return '<div class="prog">' + L.map((l, i) => '<div class="' + (i < n ? 'd' : '') + '"><i></i>' + l + '</div>').join('') + '</div>';
+}
+function top(right) { return '<div class="top"><div class="logo"><i></i>PlumaYa</div><span class="small">' + right + '</span></div>'; }
+function cliHTML() {
+  const p = price();
+  switch (S.cli) {
+    case 'form': return top(cname()) + '<div class="bd">' + ctCard() +
+      placeCard() +
+      '<div class="card"><span class="lbl">¿Cuándo?</span><div class="grid2">' + [['now','Hoy (urgente)'],['prog', S.when === 'prog' ? fecha() : 'Programar']].map(([v,l]) => '<button class="chip ' + (S.when === v ? 'on' : '') + '" data-a="when" data-v="' + v + '">' + l + '</button>').join('') + '</div>' + (S.when === 'prog' ? dtHTML() : '') + '</div>' +
+      '<div class="card"><span class="lbl">Peso aproximado de la carga</span><div class="step"><button data-a="kg" data-v="-500" aria-label="Menos peso">−</button><span class="big"><input id="kgin" class="kgin" inputmode="numeric" value="' + S.kg + '" aria-label="Peso en kg"> kg</span><button data-a="kg" data-v="500" aria-label="Más peso">+</button></div>' + loadsHTML() + '</div>' +
+      sizeCard() +
+      '<div class="card"><span class="lbl">Acceso</span><div class="grid3">' + ['Calle ancha','Pasaje','Pendiente'].map((v) => '<button class="chip ' + (S.acc === v ? 'on' : '') + '" data-a="acc" data-v="' + v + '">' + v + '</button>').join('') + '</div>' +
+      '<label style="display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px"><input type="checkbox" id="cables" ' + (S.cables ? 'checked' : '') + ' style="width:22px;height:22px">Cables eléctricos cerca</label></div>' + photosCard() + rigCard() + wxCard(true) +
+      '<div class="card dark"><div class="row"><span class="lbl">Camión sugerido</span><b>' + p.c.n + '</b></div></div>' +
+      '<div class="spacer"></div><button class="cta" data-a="toPrice">VER PRECIO</button></div>';
+    case 'price': return top('Precio y pago') + '<div class="bd">' +
+      '<div class="card"><span class="lbl">' + (S.when === 'now' ? 'Hoy, lo antes posible' : fecha(true)) + '</span><b>' + S.kg.toLocaleString('es-CL') + ' kg · ' + S.alt + ' m · ' + S.alc + ' m · ' + S.acc + '</b></div>' +
+      '<div class="card">' + valeRows(p) + '<div class="row tot"><span><b>' + (per() ? 'Total (IVA incluido)' : 'Total') + '</b></span><span class="big">' + money(p.tot) + '</span></div>' +
+      '<span class="lbl">' + docTxt() + ' Horas extra y espera a ' + money(gx(p.c.r)) + (per() ? '/h IVA incluido' : '/h + IVA') + '.</span></div>' + payCard(p) +
+      '<div class="spacer"></div><span class="lbl"><b>Cancelación:</b> ' + POL + '</span>' +
+      '<button class="cta" data-a="pay">' + (S.pay === 'card' ? 'PAGAR Y SOLICITAR' : 'SOLICITAR · FACTURA A 30 DÍAS') + '</button><button class="ghost" data-a="back">Volver</button></div>';
+    case 'booked': return top('Reserva confirmada') + '<div class="bd">' + cancelPanel() + '<div class="card"><span class="lbl">Reserva confirmada</span><b style="font-size:20px">' + fecha(true) + '</b><span>Juan Pérez · Camión pluma 18 t·m · ★ 4,8</span><span class="lbl">' + (S.rig ? 'Con rigger del operador' : 'El operador trabaja solo') + '</span></div>' + wxCard(false) + (S.edit ? '<div class="card"><span class="lbl">Nueva fecha y hora (gratis hasta 24 h antes)</span>' + dtHTML() + '<button class="cta" data-a="saveEdit"><span>GUARDAR CAMBIO</span></button></div>' : '<button class="ghost" data-a="edit">Cambiar fecha u hora</button>') + payLine(p) +
+      '<span class="lbl">Te avisamos la noche antes y 2 h antes. Cancelación: ' + POL + '</span><div class="spacer"></div><button class="ghost" data-a="cancelAsk">Cancelar reserva</button></div>';
+    case 'wxfail': return top('Suspendido por clima') + '<div class="bd"><div class="alert">El operador suspendió el izaje por viento (foto y medición guardadas).</div><div class="card"><b>¿Qué prefieres?</b><span class="lbl">Por clima no hay culpa de nadie: reprogramas gratis o cancelas pagando solo el traslado.</span></div>' +
+      '<button class="cta" data-a="resched"><span>REPROGRAMAR GRATIS</span></button><button class="ghost" data-a="wxCancel">Cancelar y pagar solo el traslado (' + money(p.travel * 1.19) + ')</button><div class="spacer"></div></div>';
+    case 'cancelled': return top('Reserva cancelada') + '<div class="bd"><div class="card" style="align-items:center;text-align:center;padding:24px 18px;gap:10px"><b style="font-size:20px">Reserva cancelada</b><span class="lbl">' + S.cmsg + '</span><b class="big">' + (S.cfee ? money(S.cfee * 1.19) : 'Sin costo') + '</b><span class="lbl">' +
+      (S.cfee ? (S.pay === 'card' ? 'Se cobra de la retención; el resto se libera. ' : 'Te llegará ' + (per() ? 'la boleta' : 'la factura') + ' del operador. ') + 'IVA incluido.' : (S.pay === 'card' ? 'La retención en Mercado Pago se liberó.' : 'No hay nada que pagar.')) + '</span></div><div class="spacer"></div><button class="cta" data-a="reset"><span>NUEVA SOLICITUD</span></button></div>';
+    case 'search': return top('Buscando') + '<div class="bd">' + cancelPanel() + propCard() + '<div class="spin"></div><b style="text-align:center;font-size:18px">Buscando camión pluma compatible…</b>' +
+      '<span class="lbl" style="text-align:center">' + (S.avail ? 'Notificado: 1 operador con ' + p.c.n + ' a ' + km() + ' km' : 'No hay operadores disponibles ahora. Sigue intentando…') + '</span>' +
+      payLine(p) + '<div class="spacer"></div><button class="ghost" data-a="cancelAsk">Cancelar búsqueda</button></div>';
+    case 'track': {
+      const eta = Math.max(0, Math.ceil((1 - S.t) * km()));
+      return top('Seguimiento') + '<div class="bd">' + cancelPanel() + msgBlock() + map('truckC') +
+        '<div class="card dark"><div class="row"><span class="lbl">' + (S.op === 'arrived' ? 'El camión llegó' : 'Llega en') + '</span><span class="big" id="etaC">' + (S.op === 'arrived' ? 'En obra' : eta + ' min') + '</span></div></div>' +
+        '<div class="card"><b>Juan Pérez · ★ 4,8</b><span class="lbl">Camión pluma 18 t·m · Patente KJ-TR-45 · Seguro RC, revisión técnica y licencia al día</span></div>' +
+        progress(S.op === 'arrived' ? 2 : 2) +
+        waitNote() + '<div class="card"><div class="row"><span class="lbl">Código de llegada<br>también por SMS a ' + escH(S.cn2) + '</span><span class="big" style="letter-spacing:6px">' + CODE + '</span></div></div>' +
+        '<div class="grid2"><button class="cta ok" style="color:#fff" data-a="contact" data-v="wa">WhatsApp</button><button class="ghost" data-a="contact" data-v="tel">Llamar</button></div>' + (S.op === 'enroute' ? '<button class="ghost" data-a="cancelAsk">Cancelar reserva</button>' : '') + '</div>';
+    }
+    case 'site': return top('En obra') + '<div class="bd">' + progress(3) + (S.inc ? '<div class="alert">El operador reportó un incidente. El cobro queda en pausa y PlumaYa te contactará.</div>' : '') +
+      '<div class="card dark" style="align-items:center"><span class="lbl">' + (S.op === 'check' ? 'El operador revisa la seguridad' : 'Trabajo en curso') + '</span><span class="big" id="workC">' + dur(S.work) + '</span></div>' +
+      (S.signReq && !S.sign ? '<div class="note"><b>El operador terminó.</b> Revisa el trabajo y firma el término.</div><button class="cta" data-a="sign">FIRMAR TÉRMINO</button>' : '') +
+      (S.sign ? '<div class="card"><b style="color:#15803D">Firma registrada</b><span class="lbl">Esperando que el operador cierre el trabajo.</span></div>' : '') +
+      '<div class="card"><span class="lbl">Checklist de seguridad</span><b>' + Object.values(S.checks).filter((v) => v === 'si').length + '/6 confirmados</b></div><div class="spacer"></div></div>';
+    case 'close': return top('Trabajo terminado') + '<div class="bd">' +
+      '<div class="card"><div class="row"><span>Horas reales</span><b>' + dur(S.work) + '</b></div><div class="row"><span>Horas cobradas</span><b>' + String(p.hrs).replace('.', ',') + ' h</b></div>' +
+      '<div class="row"><span>Hora extra y espera</span><b>' + money(gx(p.extra)) + '</b></div>' + (per() ? '' : '<div class="row tot"><span>Neto</span><b>' + money(p.netF) + '</b></div><div class="row"><span>IVA 19%</span><b>' + money(p.ivaF) + '</b></div>') +
+      '<div class="row tot"><span><b>Total a cobrar</b></span><span class="big">' + money(p.totF) + '</span></div></div>' +
+      '<div class="grid2"><div class="card" style="background:#d6d3c4;min-height:70px"><span class="lbl" style="color:#1F2328">Foto antes</span></div><div class="card" style="background:#c9cfc2;min-height:70px"><span class="lbl" style="color:#1F2328">Foto después</span></div></div>' +
+      '<div class="card" style="align-items:center"><b>¿Cómo fue el servicio de Juan?</b><div class="stars">' + [1,2,3,4,5].map((n) => '<button class="' + (n <= S.rate ? 'on' : '') + '" data-a="rate" data-v="' + n + '" aria-label="' + n + ' estrellas">★</button>').join('') + '</div></div>' +
+      '<div class="spacer"></div><button class="cta" data-a="confirm">' + (S.pay === 'card' ? 'CONFIRMAR Y PAGAR' : 'CONFIRMAR HORAS') + '</button></div>';
+    case 'done': return top('Listo') + '<div class="bd"><div class="card" style="align-items:center;text-align:center;padding:24px"><span style="font-size:44px;color:#15803D">✓</span><b style="font-size:20px">' + (S.pay === 'card' ? 'Pagado ' : 'Confirmado ') + money(p.totF) + '</b><span class="lbl">' + (per() ? 'La boleta' : 'La factura') + ' del operador llegará a tu correo.' + (S.pay === 'fact' ? ' La pagas a 30 días.' : '') + (S.rate ? ' Evaluaste con ' + S.rate + ' estrellas.' : '') + '</span></div><div class="spacer"></div><button class="cta" data-a="reset">NUEVA SOLICITUD</button></div>';
+  }
+  return '';
+}
+function opHTML() {
+  const p = price();
+  switch (S.op) {
+    case 'idle': return top('Juan Pérez') + '<div class="bd">' +
+      '<button class="cta ' + (S.avail ? 'ok' : '') + '" style="' + (S.avail ? 'color:#fff' : 'background:#4b5563;color:#fff') + '" data-a="avail">' + (S.avail ? 'DISPONIBLE' : 'NO DISPONIBLE') + '</button>' +
+      '<div class="card" style="align-items:center;text-align:center"><span class="lbl">' + (S.avail ? 'Te avisaremos con sonido cuando llegue una solicitud.' : 'No recibirás solicitudes.') + '</span></div>' +
+      '<div class="card"><span class="lbl">Esta semana</span><span class="big">' + money(S.week.reduce((a, b) => a + b, 0)) + '</span><span class="lbl">' + S.week.length + ' trabajos · montos netos de comisión</span></div>' +
+      '<div class="note"><b>Revisión técnica vence en 18 días.</b> Súbela antes del 30 dic.</div><div class="spacer"></div></div>';
+    case 'incoming': return '<div class="top" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px 16px"><div class="row" style="font-size:18px"><b>NUEVA SOLICITUD</b><b style="color:#FFC20E" id="cd">00:' + String(S.cd).padStart(2, '0') + '</b></div><div class="bar"><i id="cdb" style="width:' + (S.cd / 30 * 100) + '%"></i></div></div>' +
+      '<div class="bd"><div class="card"><span class="lbl">Tu ganancia (después de comisión)</span><span class="big">' + money(p.earn) + '</span><span class="lbl">4 h mínimo · ' + p.c.n + ' · + IVA lo facturas tú</span></div>' +
+      '<div class="grid3"><div class="card"><span class="lbl">Peso</span><b>' + S.kg.toLocaleString('es-CL') + ' kg</b></div><div class="card"><span class="lbl">Altura</span><b>' + S.alt + ' m</b></div><div class="card"><span class="lbl">Alcance</span><b>' + S.alc + ' m</b></div></div>' + opPhotos() +
+      '<div class="card"><b>' + (S.when === 'now' ? 'Hoy, urgente' : fecha()) + ' · ' + km() + ' km</b><span>' + cname() + (per() ? ' (persona)' : '') + ' · ★ 4,9</span><span class="lbl">' + (S.rig ? 'Rigger solicitado (+' + money(RIG) + ' neto): lo llevas tú' : 'Sin rigger: trabajas solo') + ' · Pago: ' + (S.pay === 'card' ? 'tarjeta retenida' : 'factura a 30 días') + '</span>' + (S.cables ? '<span class="warn">⚠ Cables eléctricos cerca</span>' : '') + '<span class="lbl">Acceso: ' + S.acc + '</span></div>' +
+      '<div class="spacer"></div><button class="cta big2" data-a="accept">ACEPTAR</button><button class="ghost" data-a="propose">PROPONER OTRA GRÚA</button><button class="ghost" data-a="reject">RECHAZAR</button></div>';
+    case 'propose': return top('Proponer grúa') + '<div class="bd"><div class="card"><b>¿Qué grúa hace falta?</b><span class="lbl">El cliente pidió ' + CL[ci(S.kg)].n + ' para ' + S.kg.toLocaleString('es-CL') + ' kg. Elige la que corresponde según las fotos.</span></div>' +
+      CL.map((c, i) => i === ci(S.kg) ? '' : '<button class="chip" style="min-height:60px" data-a="sendprop" data-v="' + (i + 1) + '">' + c.n + '<small>' + money(c.r) + '/h · tu ganancia ' + money(priceWith(i + 1).earn) + '</small></button>').join('') +
+      '<div class="spacer"></div><button class="ghost" data-a="propback">Volver a la solicitud</button></div>';
+    case 'waitprop': return top('Propuesta enviada') + '<div class="bd"><div class="card"><b>Propusiste ' + CL[S.prop - 1].n + '</b><span class="lbl">Esperando que el cliente acepte el nuevo precio.</span></div><div class="spacer"></div></div>';
+    case 'booked': return top('Trabajo agendado') + '<div class="bd"><div class="card"><span class="lbl">Agendado</span><b style="font-size:20px">' + fecha(true) + '</b><span>' + cname() + ' · ' + addrH() + '</span><span class="lbl">Tu ganancia: ' + money(p.earn) + ' · ' + (S.rig ? 'con rigger' : 'trabajas solo') + '</span></div>' + wxCard(false) +
+      '<span class="lbl">El camión queda bloqueado en tu calendario para ese horario. Recordatorio la noche antes y 2 h antes.</span><div class="spacer"></div><button class="cta big2" data-a="go"><span>SALGO AHORA · simula el día del trabajo</span></button></div>';
+    case 'wxwait': return top('Suspendido por clima') + '<div class="bd"><div class="card"><b>Esperando la decisión del cliente</b><span class="lbl">Reprogramar gratis o cancelar. Si cancela, recibes el traslado.</span></div><div class="spacer"></div></div>';
+    case 'enroute': return top('En camino') + '<div class="bd">' + map('truckO') +
+      '<div class="card dark"><div class="row"><span class="lbl">Llegada a la obra</span><span class="big" id="etaO">' + Math.max(0, Math.ceil((1 - S.t) * km())) + ' min</span></div></div>' +
+      '<div class="card"><b>' + addrH() + '</b><span class="lbl">Contacto: ' + escH(S.cn2) + ' · ' + escH(S.cph) + '</span></div><div class="spacer"></div><span class="lbl" style="text-align:center">La posición se comparte con el cliente mientras la app está abierta.</span></div>';
+    case 'arrived': return top('En la obra') + '<div class="bd"><div class="card"><b>Llegaste a ' + addrH() + '</b><span class="lbl">Pide al cliente el código de llegada que ve en su app.</span></div>' +
+      '<label class="lbl" for="code">Código de llegada</label><input id="code" class="code" inputmode="numeric" maxlength="4" value="' + S.code + '" autocomplete="off">' +
+      (S.codeErr ? '<div class="alert">Código incorrecto. Revisa con el cliente.</div>' : '') +
+      waitBlock() + '<div class="spacer"></div><button class="cta big2" data-a="code">CONFIRMAR LLEGADA</button></div>';
+    case 'check': {
+      const yes = ITEMS.filter((_, i) => S.checks[i] === 'si').length, no = ITEMS.some((_, i) => S.checks[i] === 'no');
+      return '<div class="top"><b>CHECKLIST ANTES DE IZAR</b><b style="color:#FFC20E">' + yes + '/6</b></div><div class="bd" style="gap:8px"><div class="note">Tiempo cobrable desde la llegada: <b id="workK">' + hm(S.work) + '</b> (incluye espera y montaje)</div>' +
+        ITEMS.map((l, i) => '<div class="chk"><span>' + (i + 1) + '. ' + l + '</span><div class="grid2"><button class="yn ' + (S.checks[i] === 'si' ? 'si' : '') + '" data-a="chk" data-v="' + i + ':si">SÍ</button><button class="yn ' + (S.checks[i] === 'no' ? 'no' : '') + '" data-a="chk" data-v="' + i + ':no">NO</button></div></div>').join('') +
+        (no ? '<div class="alert">Un NO bloquea el izaje. Se avisó al cliente y al soporte. ¿Por qué no se puede?</div><button class="ghost" data-a="failWx">CLIMA: VIENTO O LLUVIA</button><button class="ghost" data-a="failCli">CAUSA DEL CLIENTE O DEL SITIO</button><span class="lbl">Si se puede resolver (por ejemplo un auto mal estacionado), corrígelo y marca SÍ.</span>' : '') +
+        '<button class="cta" data-a="start" ' + (yes === 6 ? '' : 'disabled') + '>COMENZAR IZAJE</button></div>';
+    }
+    case 'work': return '<div class="top" style="flex-direction:column;padding:16px"><span class="small">TRABAJO EN CURSO</span><span class="big" style="font-size:44px" id="workO">' + hm(S.work) + '</span><span class="small" style="color:#FFC20E" id="workN">' + (S.work >= 240 ? 'Mínimo de 4 h cumplido' : 'Mínimo 4 h') + '</span></div>' +
+      '<div class="bd"><button class="ghost" data-a="plus">+1 hora (acelerar)</button>' +
+      '<div class="grid2"><button class="chip ' + (S.photo ? 'on' : '') + '" style="min-height:72px" data-a="photo">' + (S.photo ? 'Foto final lista' : '+ Foto final') + '</button><button class="chip ' + (S.sign ? 'on' : '') + '" style="min-height:72px" data-a="askSign">' + (S.sign ? 'Firma lista' : S.signReq ? 'Esperando firma…' : 'Pedir firma') + '</button></div>' +
+      incBlock() + '<button class="ghost" style="border-color:#B91C1C;color:#B91C1C" data-a="incident">REPORTAR INCIDENTE</button><div class="spacer"></div>' +
+      '<button class="cta big2" data-a="finish" ' + (S.photo && S.sign ? '' : 'disabled') + '>TERMINAR TRABAJO</button></div>';
+    case 'wait': return top('Cierre') + '<div class="bd"><div class="spin"></div><b style="text-align:center">Esperando que el cliente confirme y pague</b><div class="card"><div class="row"><span>Tu ganancia</span><b>' + money(p.earnF) + '</b></div></div><div class="spacer"></div></div>';
+    case 'paid': return top('Ganancias') + '<div class="bd"><div class="card" style="align-items:center;text-align:center;padding:20px"><span style="font-size:40px;color:#15803D">✓</span><b style="font-size:20px">+' + money(p.earnF) + '</b><span class="lbl">' + payTxt(p) + '</span></div>' +
+      '<div class="card"><span class="lbl">Esta semana</span><span class="big">' + money(S.week.reduce((a, b) => a + b, 0)) + '</span><span class="lbl">' + S.week.length + ' trabajos</span></div>' +
+      '<div class="note">' + docRem(p) + '</div><div class="spacer"></div><button class="cta" data-a="reset">VOLVER A DISPONIBLE</button></div>';
+  }
+  return '';
+}
+function draw() {
+  const a = document.activeElement && document.activeElement.id; setRoute();
+  $('cli').innerHTML = cliHTML();
+  $('op').innerHTML = opHTML(); const cn = $('cname'); if (cn) cn.textContent = cname();
+  drawLog();
+  if (a && $(a)) $(a).focus();
+}
+function tick() {
+  if (S.op === 'incoming') {
+    S.cd--;
+    if (S.cd <= 0) { log('Sistema', 'El operador no respondió en 30 segundos: la solicitud se enviará de nuevo.'); reoffer(); return; }
+    $('cd').textContent = '00:' + String(S.cd).padStart(2, '0'); $('cdb').style.width = (S.cd / 30 * 100) + '%';
+  } else if (S.op === 'enroute') {
+    S.t = Math.min(1, S.t + 0.02); S.clock += 18 * 0.02;
+    const [x, y] = pos(S.t), eta = Math.max(0, Math.ceil((1 - S.t) * km())) + ' min';
+    for (const id of ['truckC', 'truckO']) { const g = $(id); if (g) g.setAttribute('transform', 'translate(' + x + ' ' + y + ')'); }
+    for (const id of ['etaC', 'etaO']) { const e = $(id); if (e) e.textContent = eta; }
+    $('clock').textContent = hm(S.clock);
+    if (S.t >= 1) { S.op = 'arrived'; log('Operador', 'llegó a la obra (detectado por GPS). Debe ingresar el código de llegada que ve el cliente.'); draw(); }
+  } else if (S.op === 'check' || (S.op === 'arrived' && S.waiting)) {
+    S.work += 1; S.clock += 1;
+    for (const id of ['workK', 'waitO', 'waitC']) { const e = $(id); if (e) e.textContent = hm(S.work); }
+    const w = $('workC'); if (w) w.textContent = dur(S.work);
+    $('clock').textContent = hm(S.clock);
+  } else if (S.op === 'work') {
+    S.work += 2; S.clock += 2;
+    $('workO').textContent = hm(S.work); $('workN').textContent = S.work >= 240 ? 'Mínimo de 4 h cumplido' : 'Mínimo 4 h';
+    const w = $('workC'); if (w) w.textContent = dur(S.work);
+    $('clock').textContent = hm(S.clock);
+  }
+}
+function reoffer() { S.op = 'idle'; draw(); setTimeout(() => { if (S.cli === 'search' && S.avail) { S.op = 'incoming'; S.cd = 30; log('Sistema', 'solicitud enviada de nuevo al operador compatible más cercano.'); draw(); } }, 2500); }
+const act = {
+  reset() { S = base(); GEO = []; askRoute(); draw(); },
+  sug(v) { const g = GEO[Number(v)]; if (!g) return; S.addr = g.label; setPoint(g.ll, 'ok:' + g.place); log('Cliente', 'elige la dirección "' + escH(g.label) + '" de las sugerencias (OpenStreetMap).'); draw(); },
+  gps() { if (!navigator.geolocation) { S.geo = 'gpsno'; draw(); return; } navigator.geolocation.getCurrentPosition((p) => { setPoint([p.coords.latitude, p.coords.longitude], 'gps'); reverseAddr(); log('Cliente', 'usa la ubicación GPS del teléfono.'); draw(); }, () => { S.geo = 'gpsno'; draw(); }, {enableHighAccuracy: true, timeout: 10000}); },
+  alt(v) { S.alt = Math.min(40, Math.max(2, S.alt + Number(v))); draw(); },
+  alc(v) { S.alc = Math.min(30, Math.max(2, S.alc + Number(v))); draw(); },
+  card(v) { S.card = v; draw(); },
+  contact(v) { S.note = v === 'wa' ? 'En la app real se abre WhatsApp con Juan Pérez.' : 'En la app real se llama a Juan Pérez (+56 9 5555 0199).'; log('Cliente', v === 'wa' ? 'escribe al operador por WhatsApp.' : 'llama al operador.'); draw(); },
+  incident() { S.inc = true; log('Operador', 'reporta un incidente: foto, hora y GPS guardados, cobro en pausa, PlumaYa y el cliente avisados. En pantalla aparecen el 131, 132 y 133.'); draw(); },
+  edit() { S.edit = true; draw(); },
+  saveEdit() { S.edit = false; log('Cliente', 'cambia la reserva al ' + fecha(true) + ': gratis porque faltan más de 24 h. El operador confirma; si no puede, se busca otro operador sin multa.'); draw(); },
+  ct(v) { S.ct = v; if (v === 'per') S.pay = 'card'; draw(); },
+  rig(v) { S.rig = v === '1'; draw(); },
+  pay2(v) { S.pay = v; draw(); },
+  go() { S.op = 'enroute'; S.cli = 'track'; S.t = 0; log('Operador', 'el día del trabajo sale hacia la obra: el cliente ve el camión en el mapa.'); draw(); },
+  cancelAsk() { S.cx = true; draw(); },
+  cancelNo() { S.cx = false; draw(); },
+  cancelOk() { const [f] = cancelFee(); log('Cliente', 'cancela la reserva. ' + (f ? 'Cobro según la regla: ' + money(f * 1.19) + ' IVA incluido.' : 'Sin costo.')); endCancel(f, cancelFee()[1]); },
+  waitStart() { S.waiting = true; log('Operador', 'el cliente no está listo: empieza la espera, que el cliente paga por hora.'); draw(); },
+  failWx() { S.cli = 'wxfail'; S.op = 'wxwait'; log('Operador', 'suspende por viento (foto y medición guardadas). El cliente elige: reprogramar gratis o cancelar pagando solo el traslado.'); draw(); },
+  failCli() { const p = price(), f = p.travel + p.c.r * 2; log('Operador', 'no se puede izar por causa del cliente o del sitio (foto obligatoria). Salida fallida: el cliente paga traslado + 2 h, ' + money(f * 1.19) + ' IVA incluido.'); endCancel(f, 'El trabajo no se pudo hacer por causa del sitio o de la carga: traslado + 2 h.'); },
+  resched() { const d = pd(S.when === 'now' || S.date < today() ? today() : S.date); d.setDate(d.getDate() + 1); S.date = ymd(d); S.when = 'prog'; Object.assign(S, {op:'booked', cli:'booked', checks:{}, work:0, t:0, code:'', waiting:false, photo:false, sign:false, signReq:false}); log('Cliente', 'reprograma gratis para el ' + fecha(true) + '. El trabajo sigue con el mismo operador.'); draw(); },
+  wxCancel() { const p = price(); log('Cliente', 'cancela por clima: paga solo el traslado.'); endCancel(p.travel, 'Cancelado por clima: pagas solo el traslado.'); },
+
+  tab(v) { S.tab = v; $('colc').classList.toggle('hide', v !== 'cli'); $('colo').classList.toggle('hide', v !== 'op'); document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); },
+  when(v) { S.when = v; draw(); },
+  unk() { S.unk = !S.unk; draw(); },
+  load(v) { const i = Number(v), k = LOADS[i - 1][1]; S.load = i; if (k) S.kg = k; S.unk = false; log('Cliente', 'no sabe el peso: elige "' + LOADS[i - 1][0] + '"' + (k ? ', peso aproximado ' + k.toLocaleString('es-CL') + ' kg' : '') + '. El operador lo confirmará mirando las fotos.'); draw(); },
+  demoph() { if (S.photos.length < 3) { S.photos.push(DEMO[S.photos.length % 3]); log('Cliente', 'agrega una foto de la carga o del lugar.'); draw(); } },
+  delph(v) { S.photos.splice(Number(v), 1); draw(); },
+  propose() { S.op = 'propose'; draw(); },
+  propback() { S.op = 'incoming'; draw(); },
+  sendprop(v) { S.prop = Number(v); S.op = 'waitprop'; log('Operador', 'mira las fotos y propone ' + CL[S.prop - 1].n + ' en vez de ' + CL[ci(S.kg)].n + '. El cliente debe aceptar el nuevo precio.'); draw(); },
+  propok() { S.ovr = S.prop; S.prop = 0; log('Cliente', 'acepta la propuesta: la retención en Mercado Pago sube a ' + money(price().tot) + '.'); act.accept(); },
+  propno() { S.prop = 0; log('Cliente', 'rechaza la propuesta: la solicitud pasa a otro operador.'); reoffer(); },
+  day(v) { const d = pd(S.date); d.setDate(d.getDate() + Number(v)); const n = ymd(d); if (n >= today()) S.date = n; draw(); },
+  hr(v) { let [h, m] = S.time.split(':').map(Number); let t = Math.min(23 * 60 + 30, Math.max(0, h * 60 + m + Number(v))); S.time = pad(Math.floor(t / 60)) + ':' + pad(t % 60); draw(); },
+  kg(v) { S.load = 0; S.kg = Math.min(6000, Math.max(500, S.kg + Number(v))); draw(); },
+  acc(v) { S.acc = v; draw(); },
+  toPrice() { S.cli = 'price'; log('Cliente', 'completa la ficha técnica: ' + S.kg.toLocaleString('es-CL') + ' kg, ' + S.alt + ' m de altura, ' + S.alc + ' m de alcance. El sistema elige la categoría ' + price().c.n + '.'); draw(); },
+  back() { S.cli = 'form'; draw(); },
+  pay() {
+    const p = price(); S.cli = 'search';
+    log('Sistema', S.pay === 'card' ? 'Mercado Pago retiene ' + money(p.hold) + ' en la tarjeta (4 h + 2 h de margen): al final se cobra solo lo real. El dinero no pasa por la plataforma.' : 'el cliente elige pago a 30 días contra factura: sin retención. PlumaYa factura la comisión al operador a fin de mes.');
+    if (S.avail) { S.op = 'incoming'; S.cd = 30; log('Sistema', 'búsqueda: 1 operador con documentos al día y grúa adecuada cerca de la obra. Tiene 30 segundos para aceptar.'); }
+    else log('Sistema', 'no hay operadores disponibles. La solicitud queda en espera.');
+    draw();
+  },
+  avail() {
+    S.avail = !S.avail; log('Operador', S.avail ? 'vuelve a estar disponible.' : 'se marca como no disponible.');
+    if (S.avail && S.cli === 'search') { S.op = 'incoming'; S.cd = 30; log('Sistema', 'solicitud enviada al operador que acaba de quedar disponible.'); }
+    draw();
+  },
+  accept() { if (S.when === 'prog') { S.op = 'booked'; S.cli = 'booked'; log('Operador', 'acepta el trabajo para el ' + fecha(true) + ': el camión queda bloqueado en su agenda. El cliente ve "Reserva confirmada".'); } else { S.op = 'enroute'; S.cli = 'track'; S.t = 0; log('Operador', 'acepta el trabajo urgente y sale. El cliente ve su nombre, la patente del camión y los documentos al día.'); } draw(); },
+  reject() { log('Operador', 'rechaza la solicitud, sin penalización.'); reoffer(); },
+  code() {
+    const v = ($('code') || {}).value || '';
+    if (v === CODE) { S.op = 'check'; S.cli = 'site'; S.codeErr = false; log('Operador', 'código ' + CODE + ' correcto: llegada confirmada. Ahora la checklist de seguridad.'); }
+    else { S.codeErr = true; S.code = v; }
+    draw();
+  },
+  chk(v) { const [i, a] = v.split(':'); S.checks[i] = a; if (a === 'no') log('Operador', 'marca NO en "' + ITEMS[i] + '": el izaje queda bloqueado y se avisa al cliente.'); draw(); },
+  start() { S.op = 'work'; log('Operador', 'checklist 6/6 y foto inicial guardadas. Empieza el trabajo y corre el cronómetro.'); draw(); },
+  plus() { S.work += 60; S.clock += 60; draw(); },
+  photo() { S.photo = true; log('Operador', 'sube la foto final (con hora y GPS).'); draw(); },
+  askSign() { if (!S.sign) { S.signReq = true; log('Operador', 'pide al cliente la firma de término.'); draw(); } },
+  sign() { S.sign = true; log('Cliente', 'firma el término del trabajo en su teléfono.'); draw(); },
+  finish() { const p = price(); S.op = 'wait'; S.cli = 'close'; log('Sistema', 'trabajo cerrado después de ' + dur(S.work) + '. Horas cobradas: ' + String(p.hrs).replace('.', ',') + ' (el tiempo cuenta desde la llegada, mínimo 4, luego por media hora con 10 minutos de tolerancia). Total final ' + money(p.totF) + '.'); draw(); },
+  rate(v) { S.rate = Number(v); draw(); },
+  confirm() {
+    const p = price(); S.cli = 'done'; S.op = 'paid'; S.week.push(p.earnF);
+    log('Sistema', S.pay === 'card' ? 'Mercado Pago cobra ' + money(p.totF) + ' (el resto de la retención se libera): ' + money(p.payout) + ' al operador (neto menos comisión, más todo el IVA que declara al SII), ' + money(p.fee + p.feeI) + ' a la plataforma (comisión 13% sobre el neto + IVA). Reparto automático.' : 'el cliente confirma las horas: sin cobro ahora. El operador factura ' + money(p.totF) + ' y el cliente paga a 30 días; PlumaYa factura al operador ' + money(p.fee) + ' + IVA a fin de mes.');
+    log('Operador', 'recibe el recordatorio de emitir ' + (per() ? 'la boleta electrónica a la persona' : 'la factura electrónica a la empresa') + ' desde el portal gratuito del SII.');
+    if (S.rate) log('Cliente', 'califica el servicio con ' + S.rate + ' estrellas.');
+    draw();
+  }
+};
+let lastTap = 0, downB = null, downX = 0, downY = 0;
+function run(b) { if (b && !b.disabled && act[b.dataset.a]) act[b.dataset.a](b.dataset.v); }
+document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; downB = e.target.closest('[data-a]'); downX = e.clientX; downY = e.clientY; }, true);
+document.addEventListener('pointercancel', () => { downB = null; }, true);
+document.addEventListener('pointerup', (e) => {
+  if (e.pointerType === 'mouse' || !downB) return;
+  const b = downB; downB = null;
+  if (Math.abs(e.clientX - downX) > 12 || Math.abs(e.clientY - downY) > 12) return;
+  lastTap = Date.now(); run(b);
+}, true);
+document.addEventListener('click', (e) => { if (Date.now() - lastTap < 800) return; run(e.target.closest('[data-a]')); });
+document.addEventListener('click', (e) => { const pk = e.target.closest && e.target.closest('#pick'); if (!pk || S.cli !== 'form') return; const sv = pk.querySelector('svg'), r = sv.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * MW, y = (e.clientY - r.top) / r.height * MH; setPoint(xy2ll(x, y), 'hand'); reverseAddr(); log('Cliente', 'mueve el punto en el mapa.'); draw(); });
+document.addEventListener('change', (e) => { if (e.target.id === 'kgin') { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); if (v) { S.kg = Math.min(6000, Math.max(100, v)); S.load = 0; } draw(); return; } 
+  if (e.target.id === 'fph') { const fs = Array.from(e.target.files || []).slice(0, 3 - S.photos.length); fs.forEach((f) => S.photos.push(URL.createObjectURL(f))); if (fs.length) { log('Cliente', 'agrega ' + fs.length + ' foto(s) desde el teléfono.'); draw(); } return; } if (e.target.id === 'cables') S.cables = e.target.checked; if (e.target.id === 'fdate' && e.target.value) { S.date = e.target.value < today() ? today() : e.target.value; draw(); } if (e.target.id === 'ftime' && e.target.value) { S.time = e.target.value.slice(0, 5); draw(); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'code') S.code = e.target.value; if (e.target.id === 'obra') S.obra = e.target.value; if (e.target.id === 'addr') { S.addr = e.target.value; searchAddr(S.addr); } if (e.target.id === 'cn2') S.cn2 = e.target.value; if (e.target.id === 'cph') S.cph = e.target.value; });
+askRoute();
+draw();
+act.tab('cli');
+timer = setInterval(tick, 200);
+}
+</script>
+</body>
+</html>
