@@ -299,8 +299,8 @@ let GEO = [], gTimer = null, gSeq = 0;
 const isCL = (f) => (f.properties.countrycode || '').toUpperCase() === 'CL';
 function gLabel(p) {
   const st = p.street ? p.street + (p.housenumber ? ' ' + p.housenumber : '') : '';
-  const first = p.name && p.name !== p.street ? (st ? p.name + ', ' + st : p.name) : st || p.name || '';
-  const place = p.district && p.city && p.district !== p.city ? p.district + ', ' + p.city : p.city || p.district || p.county || p.state || '';
+  const first = st && p.housenumber ? st : p.name && p.name !== p.street ? (st ? p.name + ', ' + st : p.name) : st || p.name || '';
+  const place = p.district || p.city || p.county || p.state || '';
   return [first, place].filter(Boolean).join(', ');
 }
 function gPlace(p) { return p.district || p.city || p.county || p.state || 'Chile'; }
@@ -313,7 +313,7 @@ function searchAddr(q) {
     fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=8&lat=' + c[0] + '&lon=' + c[1] + '&bbox=-76,-56,-66.3,-17.4')
       .then((r) => r.json()).then((j) => {
         if (seq !== gSeq) return;
-        GEO = (j.features || []).filter(isCL).slice(0, 5).map((f) => ({ll: [f.geometry.coordinates[1], f.geometry.coordinates[0]], label: gLabel(f.properties), place: gPlace(f.properties)}));
+        const seen = new Set(); GEO = (j.features || []).filter(isCL).map((f) => ({ll: [f.geometry.coordinates[1], f.geometry.coordinates[0]], label: gLabel(f.properties), place: gPlace(f.properties)})).filter((g) => !seen.has(g.label) && seen.add(g.label)).slice(0, 5);
         S.geo = GEO.length ? '' : 'no'; paintSug();
       }).catch(() => { if (seq === gSeq) { GEO = []; S.geo = 'off'; paintSug(); } });
   }, 450);
