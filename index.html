@@ -303,7 +303,7 @@ function gLabel(p) {
   const place = p.district && p.city && p.district !== p.city ? p.district + ', ' + p.city : p.city || p.district || p.county || p.state || '';
   return [first, place].filter(Boolean).join(', ');
 }
-function gPlace(p) { return p.city || p.district || p.county || p.state || 'Chile'; }
+function gPlace(p) { return p.district || p.city || p.county || p.state || 'Chile'; }
 function searchAddr(q) {
   clearTimeout(gTimer);
   const seq = ++gSeq;
